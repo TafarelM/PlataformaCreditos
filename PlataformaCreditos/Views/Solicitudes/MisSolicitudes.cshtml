@@ -1,0 +1,44 @@
+@model List<PlataformaCreditos.Models.SolicitudCredito>
+
+<h2>Mis Solicitudes</h2>
+
+<form method="get">
+    Estado:
+    <select name="estado">
+        <option value="">Todos</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="Aprobado">Aprobado</option>
+        <option value="Rechazado">Rechazado</option>
+    </select>
+
+    Monto Min: <input type="number" name="montoMin" />
+    Monto Max: <input type="number" name="montoMax" />
+
+    Fecha Inicio: <input type="date" name="fechaInicio" />
+    Fecha Fin: <input type="date" name="fechaFin" />
+
+    <button type="submit">Filtrar</button>
+</form>
+
+<table border="1">
+    <tr>
+        <th>ID</th>
+        <th>Monto</th>
+        <th>Fecha</th>
+        <th>Estado</th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model)
+{
+    <tr>
+        <td>@item.Id</td>
+        <td>@item.MontoSolicitado</td>
+        <td>@item.FechaSolicitud</td>
+        <td>@item.Estado</td>
+        <td>
+            <a href="/Solicitudes/Detalle/@item.Id">Ver</a>
+        </td>
+    </tr>
+}
+</table>

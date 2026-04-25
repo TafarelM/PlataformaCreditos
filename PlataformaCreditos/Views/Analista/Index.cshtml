@@ -1,0 +1,21 @@
+<h2>Solicitudes Pendientes</h2>
+
+<table border="1">
+    <tr>
+        <th>ID</th>
+        <th>Monto</th>
+        <th>Acciones</th>
+    </tr>
+
+@foreach (var s in Model)
+{
+    <tr>
+        <td>@s.Id</td>
+        <td>@s.MontoSolicitado</td>
+        <td>
+            <a href="/Analista/Aprobar/@s.Id">Aprobar</a> |
+            <a href="/Analista/Rechazar/@s.Id">Rechazar</a>
+        </td>
+    </tr>
+}
+</table>
