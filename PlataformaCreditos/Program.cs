@@ -6,7 +6,7 @@ using PlataformaCreditos.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 // 🔹 DB
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -22,7 +22,12 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// 🔹 MVC
 builder.Services.AddControllersWithViews();
+
+// 🔥 SESIÓN + CACHE (Pregunta 4 mínima)
+builder.Services.AddSession();
+builder.Services.AddMemoryCache();
 
 var app = builder.Build();
 
@@ -42,6 +47,9 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+// 🔥 Activar sesión
+app.UseSession();
+
 app.UseAuthorization();
 
 app.MapControllerRoute(
@@ -50,7 +58,7 @@ app.MapControllerRoute(
 app.MapRazorPages();
 
 
-// 🔥 SEED DATA
+// 🔥 SEED DATA (usuario + rol + datos iniciales)
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -58,19 +66,24 @@ using (var scope = app.Services.CreateScope())
     var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
-    // Crear rol Analista
+    // 🔹 Crear rol Analista
     if (!await roleManager.RoleExistsAsync("Analista"))
     {
         await roleManager.CreateAsync(new IdentityRole("Analista"));
     }
 
-    // Crear usuario
+    // 🔹 Crear usuario analista
     var email = "analista@test.com";
     var user = await userManager.FindByEmailAsync(email);
 
     if (user == null)
     {
-        user = new IdentityUser { UserName = email, Email = email };
+        user = new IdentityUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true
+        };
 
         var result = await userManager.CreateAsync(user, "Password123!");
 
@@ -78,16 +91,9 @@ using (var scope = app.Services.CreateScope())
         {
             await userManager.AddToRoleAsync(user, "Analista");
         }
-        else
-        {
-            foreach (var error in result.Errors)
-            {
-                Console.WriteLine(error.Description);
-            }
-        }
     }
 
-    // Datos iniciales
+    // 🔹 Datos iniciales
     if (!context.Clientes.Any())
     {
         var cliente1 = new Cliente
