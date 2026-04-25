@@ -17,7 +17,7 @@ namespace PlataformaCreditos.Controllers
             _context = context;
         }
 
-        // 🔹 LISTADO
+        // 🔹 LISTADO (Pregunta 2)
         public async Task<IActionResult> MisSolicitudes(
             EstadoSolicitud? estado,
             decimal? montoMin,
@@ -49,7 +49,9 @@ namespace PlataformaCreditos.Controllers
                 }
                 else
                 {
-                    query = query.Where(s => s.FechaSolicitud >= fechaInicio && s.FechaSolicitud <= fechaFin);
+                    query = query.Where(s =>
+                        s.FechaSolicitud >= fechaInicio &&
+                        s.FechaSolicitud <= fechaFin);
                 }
             }
 
@@ -57,7 +59,7 @@ namespace PlataformaCreditos.Controllers
             return View(lista);
         }
 
-        // 🔹 DETALLE
+        // 🔹 DETALLE (Pregunta 2)
         public async Task<IActionResult> Detalle(int id)
         {
             var solicitud = await _context.Solicitudes
@@ -70,13 +72,13 @@ namespace PlataformaCreditos.Controllers
             return View(solicitud);
         }
 
-        // 🔹 GET CREAR
+        // 🔹 GET CREAR (Pregunta 3)
         public IActionResult Crear()
         {
             return View();
         }
 
-        // 🔹 POST CREAR (VALIDACIONES 🔥)
+        // 🔹 POST CREAR (Pregunta 3 COMPLETA 🔥)
         [HttpPost]
         public async Task<IActionResult> Crear(decimal monto)
         {
@@ -88,13 +90,24 @@ namespace PlataformaCreditos.Controllers
             if (cliente == null)
                 return BadRequest("Cliente no encontrado");
 
-            // ❌ VALIDACIÓN: cliente activo
+            // 🔴 VALIDACIÓN 1: monto positivo
+            if (monto <= 0)
+                ModelState.AddModelError("", "El monto debe ser mayor a 0");
+
+            // 🔴 VALIDACIÓN 2: cliente activo
             if (!cliente.Activo)
                 ModelState.AddModelError("", "El cliente no está activo");
 
-            // ❌ VALIDACIÓN: monto máximo
-            if (monto > cliente.IngresosMensuales * 3)
-                ModelState.AddModelError("", "Monto excede el límite permitido");
+            // 🔴 VALIDACIÓN 3: solo una solicitud pendiente
+            var existePendiente = await _context.Solicitudes
+                .AnyAsync(s => s.ClienteId == cliente.Id && s.Estado == EstadoSolicitud.Pendiente);
+
+            if (existePendiente)
+                ModelState.AddModelError("", "Ya tienes una solicitud pendiente");
+
+            // 🔴 VALIDACIÓN 4: límite 10x ingresos (IMPORTANTE examen)
+            if (monto > cliente.IngresosMensuales * 10)
+                ModelState.AddModelError("", "El monto excede el límite permitido (10x ingresos)");
 
             if (!ModelState.IsValid)
                 return View();
@@ -103,13 +116,16 @@ namespace PlataformaCreditos.Controllers
             {
                 ClienteId = cliente.Id,
                 MontoSolicitado = monto,
-                Estado = EstadoSolicitud.Pendiente
+                Estado = EstadoSolicitud.Pendiente,
+                FechaSolicitud = DateTime.Now
             };
 
             _context.Solicitudes.Add(solicitud);
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("MisSolicitudes");
+            ViewBag.Mensaje = "Solicitud creada correctamente";
+
+            return View();
         }
     }
 }
