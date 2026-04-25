@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PlataformaCreditos.Models;
 
 namespace PlataformaCreditos.Data;
 
@@ -9,4 +10,6 @@ public class ApplicationDbContext : IdentityDbContext
         : base(options)
     {
     }
+    public DbSet<Cliente> Clientes { get; set; }
+    public DbSet<SolicitudCredito> Solicitudes { get; set; }
 }
