@@ -142,3 +142,9 @@ C:\Users\Usuario\ExamenCreditos\PlataformaCreditos\obj\Debug\net8.0\PlataformaCr
 C:\Users\Usuario\ExamenCreditos\PlataformaCreditos\obj\Debug\net8.0\PlataformaCreditos.genruntimeconfig.cache
 C:\Users\Usuario\ExamenCreditos\PlataformaCreditos\obj\Debug\net8.0\ref\PlataformaCreditos.dll
 C:\Users\Usuario\ExamenCreditos\PlataformaCreditos\bin\Debug\net8.0\app.db
+C:\Users\Usuario\ExamenCreditos\PlataformaCreditos\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\Usuario\ExamenCreditos\PlataformaCreditos\bin\Debug\net8.0\Microsoft.Extensions.Caching.StackExchangeRedis.dll
+C:\Users\Usuario\ExamenCreditos\PlataformaCreditos\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\Usuario\ExamenCreditos\PlataformaCreditos\bin\Debug\net8.0\Pipelines.Sockets.Unofficial.dll
+C:\Users\Usuario\ExamenCreditos\PlataformaCreditos\bin\Debug\net8.0\StackExchange.Redis.dll
+C:\Users\Usuario\ExamenCreditos\PlataformaCreditos\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll

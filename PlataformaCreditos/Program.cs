@@ -2,12 +2,13 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PlataformaCreditos.Data;
 using PlataformaCreditos.Models;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 🔹 DB
+// 🔹 DB (SQLite)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+    ?? throw new InvalidOperationException("Connection string not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
@@ -25,9 +26,14 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 // 🔹 MVC
 builder.Services.AddControllersWithViews();
 
-// 🔥 SESIÓN + CACHE (Pregunta 4 mínima)
+// 🔥 REDIS (CACHE DISTRIBUIDO - LO QUE TE PIDE EL PROFESOR)
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration["REDIS_URL"];
+});
+
+// 🔥 SESSION (opcional pero permitido junto con Redis)
 builder.Services.AddSession();
-builder.Services.AddMemoryCache();
 
 var app = builder.Build();
 
@@ -47,32 +53,32 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// 🔥 Activar sesión
 app.UseSession();
-
 app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
 app.MapRazorPages();
 
 
-// 🔥 SEED DATA (usuario + rol + datos iniciales)
+// 🔥 SEED DATA (ROL + USUARIO + DATOS)
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+
     var context = services.GetRequiredService<ApplicationDbContext>();
     var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
-    // 🔹 Crear rol Analista
+    // 🔹 Rol
     if (!await roleManager.RoleExistsAsync("Analista"))
     {
         await roleManager.CreateAsync(new IdentityRole("Analista"));
     }
 
-    // 🔹 Crear usuario analista
+    // 🔹 Usuario
     var email = "analista@test.com";
     var user = await userManager.FindByEmailAsync(email);
 
