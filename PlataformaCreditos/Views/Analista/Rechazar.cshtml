@@ -1,0 +1,20 @@
+<h2>Rechazar Solicitud</h2>
+
+<form method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+
+    <label>Motivo:</label>
+    <input type="text" name="motivo" />
+
+    <button type="submit">Rechazar</button>
+</form>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div style="color:red;">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <p>@error.ErrorMessage</p>
+        }
+    </div>
+}
