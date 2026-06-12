@@ -1,0 +1,18 @@
+<h2>Nueva Solicitud</h2>
+
+<form method="post">
+    <label>Monto:</label>
+    <input type="number" name="monto" />
+
+    <button type="submit">Crear</button>
+</form>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div style="color:red;">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <p>@error.ErrorMessage</p>
+        }
+    </div>
+}
